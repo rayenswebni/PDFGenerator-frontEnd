@@ -33,7 +33,9 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const shouldShowSidebar = pathname !== '/sign-in'
+  const isTemplateEditorRoute =
+    pathname.startsWith('/templates/') && pathname !== '/templates'
+  const shouldShowSidebar = pathname !== '/sign-in' && !isTemplateEditorRoute
 
   return (
     <ClerkProvider>
