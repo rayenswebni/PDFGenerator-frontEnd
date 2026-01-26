@@ -12,7 +12,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
-export const Route = createFileRoute('/dashboard')({
+export const Route = createFileRoute('/dashboard/statistics')({
   component: dashboard,
   beforeLoad: async () => await requireAuth(),
 })
@@ -122,7 +122,7 @@ function dashboard() {
     .slice(0, 5)
 
   return (
-    <div className="m-10 space-y-8">
+    <div className="m-10 space-y-8 w-full">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
@@ -132,7 +132,7 @@ function dashboard() {
         </div>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline">
-            <Link to="/templates">View templates</Link>
+            <Link to="/dashboard/templates">View templates</Link>
           </Button>
           <Button onClick={() => console.log('Create template')}>New template</Button>
         </div>
@@ -148,7 +148,7 @@ function dashboard() {
               <p className="text-muted-foreground text-sm">Last modified templates</p>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link to="/templates">Open</Link>
+              <Link to="/dashboard/templates">Open</Link>
             </Button>
           </div>
 

@@ -5,9 +5,11 @@ import { useAuth } from '@clerk/tanstack-react-start'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TinymceEditor } from '@/components/Editor/Editor'
-import { useTemplatesStore } from '@/stores/templatesStore'
+import type { Template } from '@/types/template'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchTemplateById, templatesQueryKeys, updateTemplate } from '@/lib/templatesQuery'
 
-export const Route = createFileRoute('/templates/$templateId')({
+export const Route = createFileRoute('/dashboard/templates/$templateId')({
   component: TemplateEditor,
   beforeLoad: async () => await requireAuth(),
 })
@@ -16,12 +18,28 @@ function TemplateEditor() {
   const { templateId } = Route.useParams()
   const { getToken, isLoaded } = useAuth()
 
-  const template = useTemplatesStore((s) => s.selectedTemplate)
-  const isLoading = useTemplatesStore((s) => s.isDetailLoading)
-  const isSaving = useTemplatesStore((s) => s.isSaving)
-  const error = useTemplatesStore((s) => s.error)
-  const loadTemplateById = useTemplatesStore((s) => s.loadTemplateById)
-  const updateTemplate = useTemplatesStore((s) => s.updateTemplate)
+  const queryClient = useQueryClient()
+
+  const templateQuery = useQuery({
+    queryKey: templatesQueryKeys.detail(templateId),
+    enabled: isLoaded,
+    queryFn: async () => await fetchTemplateById(templateId, { getToken, isLoaded }),
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: async (body: { name?: string; htmlContent?: string }) => {
+      return await updateTemplate(templateId, body, { getToken, isLoaded })
+    },
+    onSuccess: (updated) => {
+      if (updated) {
+        queryClient.setQueryData<Template>(templatesQueryKeys.detail(templateId), updated)
+        queryClient.invalidateQueries({ queryKey: templatesQueryKeys.list() })
+      } else {
+        queryClient.invalidateQueries({ queryKey: templatesQueryKeys.detail(templateId) })
+        queryClient.invalidateQueries({ queryKey: templatesQueryKeys.list() })
+      }
+    },
+  })
 
   const [lastSavedAt, setLastSavedAt] = React.useState<Date | null>(null)
 
@@ -29,47 +47,25 @@ function TemplateEditor() {
   const [htmlContent, setHtmlContent] = React.useState('')
 
   React.useEffect(() => {
-    let cancelled = false
-
-    async function load() {
-      try {
-        const tpl = await loadTemplateById(templateId, { getToken, isLoaded })
-
-        if (cancelled) return
-
-        if (!tpl) return
-
-        setName(tpl.name ?? '')
-        setHtmlContent(tpl.htmlContent ?? '')
-      } catch {
-        return
-      }
-    }
-
-    if (isLoaded) {
-      load()
-    }
-
-    return () => {
-      cancelled = true
-    }
-  }, [getToken, isLoaded, loadTemplateById, templateId])
+    const tpl = templateQuery.data
+    if (!tpl) return
+    setName(tpl.name ?? '')
+    setHtmlContent(tpl.htmlContent ?? '')
+  }, [templateQuery.data, templateId])
 
   const onSave = React.useCallback(async () => {
     try {
-      await updateTemplate(
-        templateId,
-        {
-          name,
-          htmlContent,
-        },
-        { getToken, isLoaded },
-      )
+      await updateMutation.mutateAsync({ name, htmlContent })
       setLastSavedAt(new Date())
     } catch {
       return
     }
-  }, [getToken, htmlContent, isLoaded, name, templateId, updateTemplate])
+  }, [htmlContent, name, updateMutation])
+
+  const template = templateQuery.data
+  const isLoading = templateQuery.isLoading
+  const isSaving = updateMutation.isPending
+  const error = templateQuery.error instanceof Error ? templateQuery.error.message : null
 
   if (isLoading) {
     return <div className="m-10">Loading...</div>
@@ -84,7 +80,7 @@ function TemplateEditor() {
   }
 
   return (
-    <div className="m-10 space-y-4">
+    <div className="m-10 space-y-4 w-full">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1">
           <Input value={name} onChange={(e) => setName(e.target.value)} />

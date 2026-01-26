@@ -20,7 +20,7 @@ export const redirectIfAuthenticated = createServerFn({ method: 'GET' }).handler
 
     if (isAuthenticated) {
       throw redirect({
-        to: '/dashboard',
+        to: '/dashboard/statistics',
       })
     }
 

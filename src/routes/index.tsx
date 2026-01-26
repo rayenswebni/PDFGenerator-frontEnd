@@ -2,6 +2,8 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { auth } from '@clerk/tanstack-react-start/server'
 
+
+
 const authStateFn = createServerFn({ method: 'GET' }).handler(async () => {
   const { isAuthenticated } = await auth()
 
@@ -12,7 +14,7 @@ const authStateFn = createServerFn({ method: 'GET' }).handler(async () => {
   }
 
   throw redirect({
-    to: '/dashboard',
+    to: '/dashboard/statistics',
   })
 })
 

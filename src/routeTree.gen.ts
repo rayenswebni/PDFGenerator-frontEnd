@@ -9,29 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as DocumentStorageRouteImport } from './routes/document-storage'
-import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TemplatesTemplateIdRouteImport } from './routes/templates.$templateId'
+import { Route as DashboardTemplatesRouteImport } from './routes/dashboard/templates'
+import { Route as DashboardStatisticsRouteImport } from './routes/dashboard/statistics'
+import { Route as DashboardDocumentStorageRouteImport } from './routes/dashboard/document-storage'
+import { Route as DashboardTemplatesTemplateIdRouteImport } from './routes/dashboard/templates.$templateId'
 
-const TemplatesRoute = TemplatesRouteImport.update({
-  id: '/templates',
-  path: '/templates',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocumentStorageRoute = DocumentStorageRouteImport.update({
-  id: '/document-storage',
-  path: '/document-storage',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
@@ -41,81 +32,95 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TemplatesTemplateIdRoute = TemplatesTemplateIdRouteImport.update({
-  id: '/$templateId',
-  path: '/$templateId',
-  getParentRoute: () => TemplatesRoute,
+const DashboardTemplatesRoute = DashboardTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardStatisticsRoute = DashboardStatisticsRouteImport.update({
+  id: '/statistics',
+  path: '/statistics',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardDocumentStorageRoute =
+  DashboardDocumentStorageRouteImport.update({
+    id: '/document-storage',
+    path: '/document-storage',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardTemplatesTemplateIdRoute =
+  DashboardTemplatesTemplateIdRouteImport.update({
+    id: '/$templateId',
+    path: '/$templateId',
+    getParentRoute: () => DashboardTemplatesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
-  '/document-storage': typeof DocumentStorageRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
-  '/templates': typeof TemplatesRouteWithChildren
-  '/templates/$templateId': typeof TemplatesTemplateIdRoute
+  '/dashboard/document-storage': typeof DashboardDocumentStorageRoute
+  '/dashboard/statistics': typeof DashboardStatisticsRoute
+  '/dashboard/templates': typeof DashboardTemplatesRouteWithChildren
+  '/dashboard/templates/$templateId': typeof DashboardTemplatesTemplateIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
-  '/document-storage': typeof DocumentStorageRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
-  '/templates': typeof TemplatesRouteWithChildren
-  '/templates/$templateId': typeof TemplatesTemplateIdRoute
+  '/dashboard/document-storage': typeof DashboardDocumentStorageRoute
+  '/dashboard/statistics': typeof DashboardStatisticsRoute
+  '/dashboard/templates': typeof DashboardTemplatesRouteWithChildren
+  '/dashboard/templates/$templateId': typeof DashboardTemplatesTemplateIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
-  '/document-storage': typeof DocumentStorageRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
-  '/templates': typeof TemplatesRouteWithChildren
-  '/templates/$templateId': typeof TemplatesTemplateIdRoute
+  '/dashboard/document-storage': typeof DashboardDocumentStorageRoute
+  '/dashboard/statistics': typeof DashboardStatisticsRoute
+  '/dashboard/templates': typeof DashboardTemplatesRouteWithChildren
+  '/dashboard/templates/$templateId': typeof DashboardTemplatesTemplateIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/dashboard'
-    | '/document-storage'
     | '/sign-in'
-    | '/templates'
-    | '/templates/$templateId'
+    | '/dashboard/document-storage'
+    | '/dashboard/statistics'
+    | '/dashboard/templates'
+    | '/dashboard/templates/$templateId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/dashboard'
-    | '/document-storage'
     | '/sign-in'
-    | '/templates'
-    | '/templates/$templateId'
+    | '/dashboard/document-storage'
+    | '/dashboard/statistics'
+    | '/dashboard/templates'
+    | '/dashboard/templates/$templateId'
   id:
     | '__root__'
     | '/'
     | '/dashboard'
-    | '/document-storage'
     | '/sign-in'
-    | '/templates'
-    | '/templates/$templateId'
+    | '/dashboard/document-storage'
+    | '/dashboard/statistics'
+    | '/dashboard/templates'
+    | '/dashboard/templates/$templateId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DashboardRoute: typeof DashboardRoute
-  DocumentStorageRoute: typeof DocumentStorageRoute
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   SignInRoute: typeof SignInRoute
-  TemplatesRoute: typeof TemplatesRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/templates': {
-      id: '/templates'
-      path: '/templates'
-      fullPath: '/templates'
-      preLoaderRoute: typeof TemplatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sign-in': {
       id: '/sign-in'
       path: '/sign-in'
@@ -123,18 +128,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/document-storage': {
-      id: '/document-storage'
-      path: '/document-storage'
-      fullPath: '/document-storage'
-      preLoaderRoute: typeof DocumentStorageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
+      preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -144,34 +142,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/templates/$templateId': {
-      id: '/templates/$templateId'
+    '/dashboard/templates': {
+      id: '/dashboard/templates'
+      path: '/templates'
+      fullPath: '/dashboard/templates'
+      preLoaderRoute: typeof DashboardTemplatesRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/statistics': {
+      id: '/dashboard/statistics'
+      path: '/statistics'
+      fullPath: '/dashboard/statistics'
+      preLoaderRoute: typeof DashboardStatisticsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/document-storage': {
+      id: '/dashboard/document-storage'
+      path: '/document-storage'
+      fullPath: '/dashboard/document-storage'
+      preLoaderRoute: typeof DashboardDocumentStorageRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/templates/$templateId': {
+      id: '/dashboard/templates/$templateId'
       path: '/$templateId'
-      fullPath: '/templates/$templateId'
-      preLoaderRoute: typeof TemplatesTemplateIdRouteImport
-      parentRoute: typeof TemplatesRoute
+      fullPath: '/dashboard/templates/$templateId'
+      preLoaderRoute: typeof DashboardTemplatesTemplateIdRouteImport
+      parentRoute: typeof DashboardTemplatesRoute
     }
   }
 }
 
-interface TemplatesRouteChildren {
-  TemplatesTemplateIdRoute: typeof TemplatesTemplateIdRoute
+interface DashboardTemplatesRouteChildren {
+  DashboardTemplatesTemplateIdRoute: typeof DashboardTemplatesTemplateIdRoute
 }
 
-const TemplatesRouteChildren: TemplatesRouteChildren = {
-  TemplatesTemplateIdRoute: TemplatesTemplateIdRoute,
+const DashboardTemplatesRouteChildren: DashboardTemplatesRouteChildren = {
+  DashboardTemplatesTemplateIdRoute: DashboardTemplatesTemplateIdRoute,
 }
 
-const TemplatesRouteWithChildren = TemplatesRoute._addFileChildren(
-  TemplatesRouteChildren,
+const DashboardTemplatesRouteWithChildren =
+  DashboardTemplatesRoute._addFileChildren(DashboardTemplatesRouteChildren)
+
+interface DashboardRouteRouteChildren {
+  DashboardDocumentStorageRoute: typeof DashboardDocumentStorageRoute
+  DashboardStatisticsRoute: typeof DashboardStatisticsRoute
+  DashboardTemplatesRoute: typeof DashboardTemplatesRouteWithChildren
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardDocumentStorageRoute: DashboardDocumentStorageRoute,
+  DashboardStatisticsRoute: DashboardStatisticsRoute,
+  DashboardTemplatesRoute: DashboardTemplatesRouteWithChildren,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DashboardRoute: DashboardRoute,
-  DocumentStorageRoute: DocumentStorageRoute,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
   SignInRoute: SignInRoute,
-  TemplatesRoute: TemplatesRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

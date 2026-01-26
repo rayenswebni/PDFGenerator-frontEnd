@@ -1,10 +1,11 @@
 import { ClerkProvider } from '@clerk/tanstack-react-start'
-import { HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
-import { AppSidebar } from '@/components/app-sidebar'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import appCss from '../styles.css?url'
+
+const queryClient = new QueryClient()
 
 export const Route = createRootRoute({
   head: () => ({
@@ -32,43 +33,31 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const isTemplateEditorRoute =
-    pathname.startsWith('/templates/') && pathname !== '/templates'
-  const shouldShowSidebar = pathname !== '/sign-in' && !isTemplateEditorRoute
 
   return (
     <ClerkProvider>
-      <html lang="en">
-        <head>
-          <HeadContent />
-        </head>
-        <body>
-          {shouldShowSidebar ? (
-            <SidebarProvider>
-              <AppSidebar />
-              <main className="flex-1">
-                <SidebarTrigger />
-                {children}
-              </main>
-            </SidebarProvider>
-          ) : (
+      <QueryClientProvider client={queryClient}>
+        <html lang="en">
+          <head>
+            <HeadContent />
+          </head>
+          <body>
             <main className="min-h-screen">{children}</main>
-          )}
-          <TanStackDevtools
-            config={{
-              position: 'bottom-right',
-            }}
-            plugins={[
-              {
-                name: 'Tanstack Router',
-                render: <TanStackRouterDevtoolsPanel />,
-              },
-            ]}
-          />
-          <Scripts />
-        </body>
-      </html>
+            <TanStackDevtools
+              config={{
+                position: 'bottom-right',
+              }}
+              plugins={[
+                {
+                  name: 'Tanstack Router',
+                  render: <TanStackRouterDevtoolsPanel />,
+                },
+              ]}
+            />
+            <Scripts />
+          </body>
+        </html>
+      </QueryClientProvider>
     </ClerkProvider>
   )
 }
