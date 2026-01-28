@@ -3,6 +3,10 @@ import { requireAuth } from '@/lib/auth'
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import * as React from 'react'
+import { useAuth } from '@clerk/tanstack-react-start'
+import { useQuery } from '@tanstack/react-query'
+import { apiKeysQueryKeys, fetchMyApiKey } from '@/lib/apiKeysQuery'
 import {
   Table,
   TableBody,
@@ -117,6 +121,25 @@ const invoicesData: InvoiceRow[] = [
 ]
 
 function dashboard() {
+  const { getToken, isLoaded } = useAuth()
+  const [isApiKeyVisible, setIsApiKeyVisible] = React.useState(false)
+
+  const apiKeyQuery = useQuery({
+    queryKey: apiKeysQueryKeys.me(),
+    enabled: isLoaded,
+    queryFn: async () => await fetchMyApiKey({ getToken, isLoaded }),
+  })
+
+  const apiKeyLabel = apiKeyQuery.isLoading
+    ? 'Loading API key...'
+    : apiKeyQuery.error
+      ? 'Failed to load API key'
+      : apiKeyQuery.data
+        ? isApiKeyVisible
+          ? apiKeyQuery.data
+          : `${apiKeyQuery.data.slice(0, 4)}...${apiKeyQuery.data.slice(-4)}`
+        : 'No API key'
+
   const lastModifiedTemplates = [...templatesData]
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
     .slice(0, 5)
@@ -129,6 +152,23 @@ function dashboard() {
           <p className="text-muted-foreground text-sm">
             Quick overview of templates, team, and billing.
           </p>
+
+          {/* API Key Section */}
+          <div className="mt-3 flex items-center gap-2">
+            <div className="text-sm text-muted-foreground">API Key:</div>
+            <div className="text-sm font-medium">{apiKeyLabel}</div>
+            {!!apiKeyQuery.data && !apiKeyQuery.isLoading && !apiKeyQuery.error ? (
+              <button
+                type="button"
+                className="text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setIsApiKeyVisible((v) => !v)}
+              >
+                {isApiKeyVisible ? 'Hide' : 'Show'}
+              </button>
+            ) : null}
+          </div>
+
+
         </div>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline">
