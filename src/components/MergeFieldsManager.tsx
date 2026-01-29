@@ -282,12 +282,7 @@ export function MergeFieldsManager({ fields, onChange }: MergeFieldsManagerProps
                       <Label className="text-xs">Max Width (Optional)</Label>
                       <Input
                         value={field.maxWidth || ''}
-                        onChange={(e) =>
-                          handleFieldChange(index, 'maxWidth', e.target.value)
-                        }
-                        onFocus={onFieldFocus}
-                        onBlur={onFieldBlur}
-                        placeholder="200px or 50%"
+                        readOnly
                         className="mt-1"
                       />
                     </div>
@@ -295,12 +290,7 @@ export function MergeFieldsManager({ fields, onChange }: MergeFieldsManagerProps
                       <Label className="text-xs">Max Height (Optional)</Label>
                       <Input
                         value={field.maxHeight || ''}
-                        onChange={(e) =>
-                          handleFieldChange(index, 'maxHeight', e.target.value)
-                        }
-                        onFocus={onFieldFocus}
-                        onBlur={onFieldBlur}
-                        placeholder="150px or auto"
+                        readOnly
                         className="mt-1"
                       />
                     </div>

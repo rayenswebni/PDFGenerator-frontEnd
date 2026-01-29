@@ -179,6 +179,7 @@ function TemplateEditor() {
             // - build the "Insert Field" menu
             // - auto-convert typed {{field_name}} tokens into placeholders
             mergeFields={mergeFields}
+            onMergeFieldsChange={setMergeFields}
             initOverrides={{
               save_onsavecallback: () => {
                 // TinyMCE's built-in Save command triggers this callback.
