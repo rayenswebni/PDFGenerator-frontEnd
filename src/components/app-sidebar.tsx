@@ -35,6 +35,10 @@ const data = {
           title: "Document Storage",
           url: "/dashboard/document-storage",
         },
+        {
+          title: "PDF Logs",
+          url: "/dashboard/PdfLogs",
+        },
       ],
     },
   ],

@@ -4,17 +4,9 @@ import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import * as React from 'react'
-import { useAuth } from '@clerk/tanstack-react-start'
-import { useQuery } from '@tanstack/react-query'
-import { apiKeysQueryKeys, fetchMyApiKey } from '@/lib/apiKeysQuery'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { useApiKey } from '@/hooks/use-api-key'
+import { DataTable } from '@/components/ui/data-table'
+import type { ColumnDef } from '@tanstack/react-table'
 
 export const Route = createFileRoute('/dashboard/statistics')({
   component: dashboard,
@@ -121,14 +113,104 @@ const invoicesData: InvoiceRow[] = [
 ]
 
 function dashboard() {
-  const { getToken, isLoaded } = useAuth()
   const [isApiKeyVisible, setIsApiKeyVisible] = React.useState(false)
 
-  const apiKeyQuery = useQuery({
-    queryKey: apiKeysQueryKeys.me(),
-    enabled: isLoaded,
-    queryFn: async () => await fetchMyApiKey({ getToken, isLoaded }),
-  })
+  const apiKeyQuery = useApiKey()
+
+  const templateColumns = React.useMemo<ColumnDef<TemplateRow>[]>(
+    () => [
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+      },
+      {
+        accessorKey: 'category',
+        header: 'Category',
+      },
+      {
+        accessorKey: 'updatedAt',
+        header: 'Updated',
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => {
+          const status = row.original.status
+          const statusClassName =
+            status === 'active'
+              ? 'text-emerald-600'
+              : status === 'draft'
+                ? 'text-amber-600'
+                : 'text-muted-foreground'
+
+          return <span className={statusClassName}>{status}</span>
+        },
+      },
+    ],
+    [],
+  )
+
+  const teamColumns = React.useMemo<ColumnDef<TeamMember>[]>(
+    () => [
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+      },
+      {
+        accessorKey: 'email',
+        header: 'Email',
+      },
+      {
+        accessorKey: 'role',
+        header: 'Role',
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => {
+          const status = row.original.status
+          const statusClassName = status === 'active' ? 'text-emerald-600' : 'text-amber-600'
+          return <span className={statusClassName}>{status}</span>
+        },
+      },
+    ],
+    [],
+  )
+
+  const invoiceColumns = React.useMemo<ColumnDef<InvoiceRow>[]>(
+    () => [
+      {
+        accessorKey: 'id',
+        header: 'Invoice',
+        cell: ({ row }) => <span className="font-medium">{row.original.id}</span>,
+      },
+      {
+        accessorKey: 'date',
+        header: 'Date',
+      },
+      {
+        accessorKey: 'amount',
+        header: 'Amount',
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => {
+          const status = row.original.status
+          const statusClassName =
+            status === 'paid'
+              ? 'text-emerald-600'
+              : status === 'open'
+                ? 'text-amber-600'
+                : 'text-muted-foreground'
+          return <span className={statusClassName}>{status}</span>
+        },
+      },
+    ],
+    [],
+  )
 
   const apiKeyLabel = apiKeyQuery.isLoading
     ? 'Loading API key...'
@@ -192,38 +274,14 @@ function dashboard() {
             </Button>
           </div>
 
-          <div className="mt-4 rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Updated</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {lastModifiedTemplates.map((tpl) => {
-                  const statusClassName =
-                    tpl.status === 'active'
-                      ? 'text-emerald-600'
-                      : tpl.status === 'draft'
-                        ? 'text-amber-600'
-                        : 'text-muted-foreground'
-
-                  return (
-                    <TableRow key={tpl.id}>
-                      <TableCell className="font-medium">{tpl.name}</TableCell>
-                      <TableCell>{tpl.category}</TableCell>
-                      <TableCell>{tpl.updatedAt}</TableCell>
-                      <TableCell>
-                        <span className={statusClassName}>{tpl.status}</span>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+          <div className="mt-4">
+            <DataTable<TemplateRow, unknown>
+              columns={templateColumns}
+              data={lastModifiedTemplates}
+              searchPlaceholder="Search templates..."
+              searchColumn="name"
+              emptyMessage="No templates."
+            />
           </div>
         </section>
 
@@ -244,36 +302,14 @@ function dashboard() {
             </Button>
           </div>
 
-          <div className="mt-4 rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {teamData.map((member) => {
-                  const statusClassName =
-                    member.status === 'active'
-                      ? 'text-emerald-600'
-                      : 'text-amber-600'
-
-                  return (
-                    <TableRow key={member.id}>
-                      <TableCell className="font-medium">{member.name}</TableCell>
-                      <TableCell>{member.email}</TableCell>
-                      <TableCell>{member.role}</TableCell>
-                      <TableCell>
-                        <span className={statusClassName}>{member.status}</span>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+          <div className="mt-4">
+            <DataTable<TeamMember, unknown>
+              columns={teamColumns}
+              data={teamData}
+              searchPlaceholder="Search team..."
+              searchColumn="name"
+              emptyMessage="No team members."
+            />
           </div>
         </section>
       </div>
@@ -322,38 +358,14 @@ function dashboard() {
               <div className="text-muted-foreground text-sm">Last 3 invoices</div>
             </div>
             <Separator />
-            <div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Invoice</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invoicesData.map((inv) => {
-                    const statusClassName =
-                      inv.status === 'paid'
-                        ? 'text-emerald-600'
-                        : inv.status === 'open'
-                          ? 'text-amber-600'
-                          : 'text-muted-foreground'
-
-                    return (
-                      <TableRow key={inv.id}>
-                        <TableCell className="font-medium">{inv.id}</TableCell>
-                        <TableCell>{inv.date}</TableCell>
-                        <TableCell>{inv.amount}</TableCell>
-                        <TableCell>
-                          <span className={statusClassName}>{inv.status}</span>
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
+            <div className="p-4">
+              <DataTable<InvoiceRow, unknown>
+                columns={invoiceColumns}
+                data={invoicesData}
+                searchPlaceholder="Search invoices..."
+                searchColumn="id"
+                emptyMessage="No invoices."
+              />
             </div>
           </div>
         </div>

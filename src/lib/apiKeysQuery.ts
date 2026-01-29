@@ -1,5 +1,5 @@
 import { apiFetch } from '@/lib/api'
-import { getBackendToken, type ClerkAuth } from '@/lib/templatesQuery'
+import { getBackendToken, type ClerkAuth } from '@/lib/backend-auth'
 
 export const apiKeysQueryKeys = {
   me: () => ['api-keys', 'me'] as const,

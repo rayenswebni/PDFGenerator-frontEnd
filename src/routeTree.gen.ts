@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardTemplatesRouteImport } from './routes/dashboard/templates'
 import { Route as DashboardStatisticsRouteImport } from './routes/dashboard/statistics'
 import { Route as DashboardDocumentStorageRouteImport } from './routes/dashboard/document-storage'
+import { Route as DashboardPdfLogsRouteImport } from './routes/dashboard/PdfLogs'
 import { Route as DashboardTemplatesTemplateIdRouteImport } from './routes/dashboard/templates.$templateId'
 
 const SignInRoute = SignInRouteImport.update({
@@ -48,6 +49,11 @@ const DashboardDocumentStorageRoute =
     path: '/document-storage',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardPdfLogsRoute = DashboardPdfLogsRouteImport.update({
+  id: '/PdfLogs',
+  path: '/PdfLogs',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardTemplatesTemplateIdRoute =
   DashboardTemplatesTemplateIdRouteImport.update({
     id: '/$templateId',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/dashboard/PdfLogs': typeof DashboardPdfLogsRoute
   '/dashboard/document-storage': typeof DashboardDocumentStorageRoute
   '/dashboard/statistics': typeof DashboardStatisticsRoute
   '/dashboard/templates': typeof DashboardTemplatesRouteWithChildren
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/dashboard/PdfLogs': typeof DashboardPdfLogsRoute
   '/dashboard/document-storage': typeof DashboardDocumentStorageRoute
   '/dashboard/statistics': typeof DashboardStatisticsRoute
   '/dashboard/templates': typeof DashboardTemplatesRouteWithChildren
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/dashboard/PdfLogs': typeof DashboardPdfLogsRoute
   '/dashboard/document-storage': typeof DashboardDocumentStorageRoute
   '/dashboard/statistics': typeof DashboardStatisticsRoute
   '/dashboard/templates': typeof DashboardTemplatesRouteWithChildren
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/sign-in'
+    | '/dashboard/PdfLogs'
     | '/dashboard/document-storage'
     | '/dashboard/statistics'
     | '/dashboard/templates'
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/sign-in'
+    | '/dashboard/PdfLogs'
     | '/dashboard/document-storage'
     | '/dashboard/statistics'
     | '/dashboard/templates'
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/sign-in'
+    | '/dashboard/PdfLogs'
     | '/dashboard/document-storage'
     | '/dashboard/statistics'
     | '/dashboard/templates'
@@ -163,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardDocumentStorageRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/PdfLogs': {
+      id: '/dashboard/PdfLogs'
+      path: '/PdfLogs'
+      fullPath: '/dashboard/PdfLogs'
+      preLoaderRoute: typeof DashboardPdfLogsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/templates/$templateId': {
       id: '/dashboard/templates/$templateId'
       path: '/$templateId'
@@ -185,12 +204,14 @@ const DashboardTemplatesRouteWithChildren =
   DashboardTemplatesRoute._addFileChildren(DashboardTemplatesRouteChildren)
 
 interface DashboardRouteRouteChildren {
+  DashboardPdfLogsRoute: typeof DashboardPdfLogsRoute
   DashboardDocumentStorageRoute: typeof DashboardDocumentStorageRoute
   DashboardStatisticsRoute: typeof DashboardStatisticsRoute
   DashboardTemplatesRoute: typeof DashboardTemplatesRouteWithChildren
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardPdfLogsRoute: DashboardPdfLogsRoute,
   DashboardDocumentStorageRoute: DashboardDocumentStorageRoute,
   DashboardStatisticsRoute: DashboardStatisticsRoute,
   DashboardTemplatesRoute: DashboardTemplatesRouteWithChildren,

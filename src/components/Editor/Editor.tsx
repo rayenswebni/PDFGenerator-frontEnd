@@ -58,7 +58,7 @@ export function TinymceEditor({
   // Keep a handle to the TinyMCE editor instance so we can update existing DOM nodes
   // when merge field definitions change (e.g. a field gets renamed).
   const editorRef = React.useRef<any>(null)
-
+  // Get the merge field name from an image node.
   const getMergeFieldNameFromImageNode = React.useCallback((node: Element | null) => {
     if (!node || (node as any).tagName !== 'IMG') return null
     const el = node as HTMLImageElement
@@ -67,7 +67,7 @@ export function TinymceEditor({
     const match = src.match(/^\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}$/)
     return match?.[1] ?? null
   }, [])
-
+  // Sync the image size to the merge field.
   const syncImageSizeToMergeField = React.useCallback((img: HTMLImageElement) => {
     const fieldName = getMergeFieldNameFromImageNode(img)
     if (!fieldName) return
