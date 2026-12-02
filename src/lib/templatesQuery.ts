@@ -1,4 +1,6 @@
 import { apiFetch } from '@/lib/api'
+import { getBackendToken, type ClerkAuth } from '@/lib/backend-auth'
+import { formatDateTime } from '@/lib/date'
 import type { MergeField, Template, TemplateRow } from '@/types/template'
 
 export const templatesQueryKeys = {
@@ -6,36 +8,12 @@ export const templatesQueryKeys = {
   detail: (templateId: string) => ['templates', 'detail', templateId] as const,
 }
 
-export type ClerkAuth = {
-  getToken: (args?: any) => Promise<string | null>
-  isLoaded: boolean
-}
-
-export async function getBackendToken(opts: ClerkAuth): Promise<string | null> {
-  // Clerk auth is async; we only attempt to fetch a backend token after Clerk is loaded.
-  if (!opts.isLoaded) return null
-
-  // This token is then passed to `apiFetch`, which attaches it as an Authorization header.
-  return await opts.getToken()
-}
-
 export function toTemplateRow(tpl: Template): TemplateRow {
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
-
   return {
     id: tpl.id,
     name: tpl.name,
-    createdAt: formatDate(tpl.createdAt),
-    updatedAt: formatDate(tpl.updatedAt),
+    createdAt: formatDateTime(tpl.createdAt),
+    updatedAt: formatDateTime(tpl.updatedAt),
   }
 }
 

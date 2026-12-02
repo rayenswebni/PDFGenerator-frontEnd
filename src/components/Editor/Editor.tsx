@@ -7,13 +7,15 @@ interface TinymceEditorProps {
   onChange?: (value: string) => void
   initOverrides?: Record<string, any>
   mergeFields?: MergeField[]
+  onMergeFieldsChange?: (next: MergeField[]) => void
 }
 
 export function TinymceEditor({ 
   value, 
   onChange, 
   initOverrides,
-  mergeFields = []
+  mergeFields = [],
+  onMergeFieldsChange,
 }: TinymceEditorProps) {
   // TinyMCE registers event handlers once during initialization.
   // If we capture `mergeFields` directly in those handlers, the list can become stale
@@ -23,6 +25,11 @@ export function TinymceEditor({
   React.useEffect(() => {
     mergeFieldsRef.current = mergeFields
   }, [mergeFields])
+
+  const onMergeFieldsChangeRef = React.useRef<typeof onMergeFieldsChange>(onMergeFieldsChange)
+  React.useEffect(() => {
+    onMergeFieldsChangeRef.current = onMergeFieldsChange
+  }, [onMergeFieldsChange])
 
   // Escape user-controlled strings before embedding them into HTML attributes.
   // This prevents quote-breaking / attribute injection when we build markup strings.
@@ -51,6 +58,42 @@ export function TinymceEditor({
   // Keep a handle to the TinyMCE editor instance so we can update existing DOM nodes
   // when merge field definitions change (e.g. a field gets renamed).
   const editorRef = React.useRef<any>(null)
+  // Get the merge field name from an image node.
+  const getMergeFieldNameFromImageNode = React.useCallback((node: Element | null) => {
+    if (!node || (node as any).tagName !== 'IMG') return null
+    const el = node as HTMLImageElement
+    if (!el.classList.contains('merge-field-image')) return null
+    const src = (el.getAttribute('src') ?? '').trim()
+    const match = src.match(/^\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}$/)
+    return match?.[1] ?? null
+  }, [])
+  // Sync the image size to the merge field.
+  const syncImageSizeToMergeField = React.useCallback((img: HTMLImageElement) => {
+    const fieldName = getMergeFieldNameFromImageNode(img)
+    if (!fieldName) return
+    const rect = img.getBoundingClientRect()
+    const nextMaxWidth = Number.isFinite(rect.width) && rect.width > 0 ? `${Math.round(rect.width)}px` : undefined
+    const nextMaxHeight = Number.isFinite(rect.height) && rect.height > 0 ? `${Math.round(rect.height)}px` : undefined
+    if (!nextMaxWidth && !nextMaxHeight) return
+
+    const current = mergeFieldsRef.current
+    const idx = current.findIndex((f) => f.name === fieldName)
+    if (idx === -1) return
+    const field = current[idx]
+    if (field.type !== 'image') return
+
+    const updatedField: MergeField = {
+      ...field,
+      maxWidth: nextMaxWidth ?? field.maxWidth,
+      maxHeight: nextMaxHeight ?? field.maxHeight,
+    }
+
+    if (updatedField.maxWidth === field.maxWidth && updatedField.maxHeight === field.maxHeight) return
+
+    const next = [...current]
+    next[idx] = updatedField
+    onMergeFieldsChangeRef.current?.(next)
+  }, [getMergeFieldNameFromImageNode])
 
   React.useEffect(() => {
     const editor = editorRef.current
@@ -339,6 +382,17 @@ export function TinymceEditor({
             window.setTimeout(() => {
               tryConvertTypedMergeField()
             }, 0)
+          })
+
+          // When the user resizes a merge-field image placeholder, sync the new size
+          // back into the merge field definition so the sidebar and future insertions
+          // reflect the resized dimensions.
+          editor.on('ObjectResized', (e: any) => {
+            const target = e?.target as HTMLImageElement | undefined
+            if (!target) return
+            if (target.tagName !== 'IMG') return
+            if (!target.classList.contains('merge-field-image')) return
+            syncImageSizeToMergeField(target)
           })
         },
   ...initOverrides,
