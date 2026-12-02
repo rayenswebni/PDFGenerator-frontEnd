@@ -14,6 +14,8 @@ import {
   toTemplateRow,
 } from '@/lib/templatesQuery'
 
+import { useSidebar } from '@/components/ui/sidebar'
+
 import {
   type ColumnDef,
 } from '@tanstack/react-table'
@@ -27,6 +29,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { MoreHorizontal } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 export const Route = createFileRoute('/dashboard/templates')({
   component: templates,
@@ -37,9 +48,14 @@ function templates() {
   const { getToken, isLoaded } = useAuth()
   const navigate = Route.useNavigate()
   const queryClient = useQueryClient()
+  const { isMobile, setOpen, setOpenMobile } = useSidebar()
   const pathname = useRouterState({
     select: (s) => s.location.pathname,
   })
+
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false)
+  const [createName, setCreateName] = React.useState('')
+  const [createNameError, setCreateNameError] = React.useState<string | null>(null)
 
   const isEditorRoute =
     pathname.startsWith('/dashboard/templates/') && pathname !== '/dashboard/templates'
@@ -102,10 +118,33 @@ function templates() {
   const error = templatesQuery.error instanceof Error ? templatesQuery.error.message : null
   const isCreating = createMutation.isPending
 
+  const validateCreateName = React.useCallback(
+    (raw: string) => {
+      const trimmed = raw.trim()
+      if (!trimmed) return 'Template name is required.'
+
+      const existingNames = new Set(templates.map((t) => t.name.trim().toLowerCase()))
+      if (existingNames.has(trimmed.toLowerCase())) {
+        return 'Template name must be different from all other names.'
+      }
+
+      return null
+    },
+    [templates],
+  )
+
   const onCreateTemplate = React.useCallback(async () => {
     try {
+      const nextNameError = validateCreateName(createName)
+      if (nextNameError) {
+        setCreateNameError(nextNameError)
+        return
+      }
+
+      const nextName = createName.trim()
+
       const created = await createMutation.mutateAsync({
-        name: 'Untitled template',
+        name: nextName,
         htmlContent: '<p></p>',
         mergeFields: [],
       })
@@ -114,10 +153,20 @@ function templates() {
         to: '/dashboard/templates/$templateId',
         params: { templateId: created.id },
       })
+
+      if (isMobile) {
+        setOpenMobile(false)
+      } else {
+        setOpen(false)
+      }
+
+      setIsCreateDialogOpen(false)
+      setCreateName('')
+      setCreateNameError(null)
     } catch {
       return
     }
-  }, [createMutation, navigate])
+  }, [createMutation, createName, isMobile, navigate, setOpen, setOpenMobile, validateCreateName])
 
   const onDeleteTemplate = React.useCallback(
     async (id: string) => {
@@ -219,12 +268,68 @@ function templates() {
   return (
     <div className='m-10 w-full'>
       <div className="flex items-center justify-end gap-3 py-4 w-full">
+        <Dialog
+          open={isCreateDialogOpen}
+          onOpenChange={(open) => {
+            setIsCreateDialogOpen(open)
+            if (!open) {
+              setCreateName('')
+              setCreateNameError(null)
+            }
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>New template</DialogTitle>
+              <DialogDescription>Choose a unique template name.</DialogDescription>
+            </DialogHeader>
+
+            <div className="grid gap-2">
+              <Input
+                autoFocus
+                value={createName}
+                onChange={(e) => {
+                  setCreateName(e.target.value)
+                  if (createNameError) setCreateNameError(null)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    void onCreateTemplate()
+                  }
+                }}
+                placeholder="Template name"
+              />
+              {createNameError ? (
+                <p className="text-sm text-destructive">{createNameError}</p>
+              ) : null}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setIsCreateDialogOpen(false)}
+                disabled={isCreating}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void onCreateTemplate()}
+                disabled={isCreating}
+              >
+                {isCreating ? 'Creating...' : 'Create'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         <Button
           type="button"
-          onClick={() => void onCreateTemplate()}
-          disabled={isCreating}
+          onClick={() => setIsCreateDialogOpen(true)}
         >
-          {isCreating ? 'Creating...' : 'New template'}
+          New template
         </Button>
       </div>
 
