@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { requireAuth } from '@/lib/auth'
 
 
-export const Route = createFileRoute('/document-storage')({
+export const Route = createFileRoute('/dashboard/document-storage')({
   component: documentStorage,
   beforeLoad: async () => await requireAuth(),
 })

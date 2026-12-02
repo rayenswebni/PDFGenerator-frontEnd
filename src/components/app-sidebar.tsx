@@ -25,15 +25,15 @@ const data = {
       items: [
         {
           title: "Dashboard",
-          url: "/dashboard",
+          url: "/dashboard/statistics",
         },
         {
           title: "Templates",
-          url: "/templates",
+          url: "/dashboard/templates",
         },
         {
           title: "Document Storage",
-          url: "/document-storage",
+          url: "/dashboard/document-storage",
         },
       ],
     },
